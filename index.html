@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير حالة المشروع من السجل</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--line:#26314a;--ink:#e8eefb;--dim:#93a1bd;--accent:#4f8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
+header.top{padding:22px 20px 10px;border-bottom:1px solid var(--line)}
+header.top h1{margin:0;font-size:22px}
+header.top p{margin:6px 0 0;color:var(--dim);font-size:14px}
+main{padding:18px 20px 40px;max-width:1040px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+input,select,textarea{background:#101725;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{background:var(--accent);color:#08101c;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.link{background:none;color:#ff9a9a;padding:2px 6px;font-weight:500}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--dim);font-weight:600;background:#131a29}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#1d2740;color:var(--dim);font-size:12px}
+.pill.ok{background:#12351f;color:#7ee2a8}
+.pill.warn{background:#3a2b12;color:#ffcc7a}
+.hide{display:none}
+.hint{color:var(--dim);font-size:13px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:26px;margin-top:4px}
+.tile span{color:var(--dim);font-size:13px}
+canvas{width:100%;height:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-top:14px}
+.doc h2{font-size:18px;margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.doc h2:first-child{margin-top:0}
+.doc ul,.doc ol{padding-right:22px;margin:8px 0}
+.doc li{margin:5px 0}
+.doc .open{border-right:3px solid #ffcc7a;padding-right:12px;color:#ffd79a}
+.bar-track{background:#101725;border-radius:999px;height:9px;overflow:hidden;min-width:90px}
+.bar-fill{height:100%;background:var(--accent)}
+.err{color:#ff9a9a;font-size:13px}
+.toc{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.toc a{color:var(--accent);text-decoration:none}
+.f{margin:6px 0}
+.f .lat{text-align:right}
+.flab{display:block;color:var(--dim);font-size:13px}
+.lat{direction:ltr;text-align:left;unicode-bidi:isolate}
+.doc li.lat,.doc p.lat{text-align:left}
+@media print{body{background:#fff;color:#111}header.top,.bar,.toc,button{display:none}.doc{border:0}}
+</style>
+</head>
+<body>
+<header class="top"><h1>تقرير حالة المشروع من السجل</h1><div class="f"><span class="flab">القسم</span><div class="lat" dir="ltr">PMO</div></div><div class="f"><span class="flab">المسؤول</span><div class="lat" dir="ltr">Mostafa</div></div></header>
+<main>
+<div id="app">
+<div class="tiles">
+<div class="tile"><span>إجمالي المهام</span><b>32</b></div><div class="tile"><span>خلصت</span><b>4</b></div><div class="tile"><span>مفتوحة</span><b>28</b></div><div class="tile"><span>أقسام</span><b>6</b></div>
+</div>
+<canvas id="chart" width="900" height="240"></canvas>
+<table><thead id="head"></thead><tbody id="rows"></tbody></table>
+<p class="hint">الأرقام دي محسوبة من سجل الشركة وقت بناء الصفحة، ومفيش رقم مولّد جواها.</p>
+</div>
+</main>
+<script>
+var SERIES = [{"day":"2026-12-12","n":528},{"day":"2026-12-13","n":119},{"day":"2026-12-14","n":1},{"day":"2026-12-15","n":4},{"day":"2026-12-16","n":8},{"day":"2026-12-17","n":7},{"day":"2026-12-18","n":138}];
+var ROWS = [{"dept":"Integration","n":11,"done":0},{"dept":"Software","n":7,"done":2},{"dept":"HR","n":7,"done":1},{"dept":"IBM Integration","n":4,"done":1},{"dept":"PMO","n":2,"done":0},{"dept":"Projects","n":1,"done":0}];
+var COLS = [{"key":"dept","label":"القسم"},{"key":"n","label":"المهام"},{"key":"done","label":"خلصت"}];
+function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+if (ROWS.length && document.getElementById("rows")) {
+  document.getElementById("head").innerHTML = "<tr>" + COLS.map(function(c){ return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr>";
+  var tbody = document.getElementById("rows");
+  ROWS.forEach(function(r){ var tr = document.createElement("tr"); tr.innerHTML = COLS.map(function(c){ return "<td>" + esc(r[c.key]) + "</td>"; }).join(""); tbody.appendChild(tr); });
+}
+var c = document.getElementById("chart");
+if (c && SERIES.length) {
+  var g = c.getContext("2d");
+  var max = Math.max.apply(null, SERIES.map(function(d){ return d.n; })) || 1;
+  var pad = 30, w = (c.width - pad * 2) / SERIES.length;
+  g.clearRect(0, 0, c.width, c.height);
+  g.strokeStyle = "#26314a";
+  for (var k = 0; k <= 4; k++) { var y = pad + (c.height - pad * 2) * k / 4; g.beginPath(); g.moveTo(pad, y); g.lineTo(c.width - pad, y); g.stroke(); }
+  SERIES.forEach(function(d, i){
+    var h = (c.height - pad * 2) * (d.n / max);
+    var x = pad + i * w + w * 0.15;
+    g.fillStyle = "#4f8cff"; g.fillRect(x, c.height - pad - h, w * 0.7, h);
+    g.fillStyle = "#93a1bd"; g.font = "12px Tahoma";
+    g.fillText(String(d.n), x, c.height - pad - h - 6);
+    g.fillText(String(d.day).slice(5), x, c.height - pad + 18);
+  });
+}
+</script>
+</body>
+</html>
